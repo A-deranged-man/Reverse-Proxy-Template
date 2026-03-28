@@ -1,0 +1,5 @@
+# Certbot credentials (contains API tokens)
+certbot/
+
+/.idea/
+/.vscode/

@@ -1,0 +1,33 @@
+services:
+  nginx-proxy:
+    image: nginx:latest
+    container_name: nginx-proxy
+    networks:
+      - proxynet
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./conf.d:/etc/nginx/conf.d/:ro
+      - /etc/hosts:/etc/hosts:ro
+      - letsencrypt:/etc/letsencrypt/:ro
+      - /etc/ssl:/etc/ssl/:ro
+    restart: 'unless-stopped'
+
+  certbot:
+    image: certbot/dns-cloudflare:latest
+    container_name: certbot
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - ./certbot/cloudflare.ini:/etc/certbot/cloudflare.ini:ro
+    entrypoint: "/bin/sh"
+    command: "-c 'trap exit TERM; while :; do sleep 6h & wait $${!}; done'"
+    restart: 'unless-stopped'
+
+volumes:
+  letsencrypt:
+
+networks:
+  proxynet:
+    name: proxynet
+    external: true
